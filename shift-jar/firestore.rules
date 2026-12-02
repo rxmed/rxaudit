@@ -16,7 +16,7 @@ service cloud.firestore {
       return request.auth != null
         && request.auth.uid in [
           'ZK0hhcdgzKhT8JP4p0CF9NyarsE2', // first admin
-          'PASTE_EMILY_UID_HERE'          // Emily
+          'Qm6beNsMQVX8d29yANzt0HhNsTX2'          // Emily
         ];
     }
 
