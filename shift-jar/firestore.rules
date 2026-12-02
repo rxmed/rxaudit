@@ -21,15 +21,20 @@ service cloud.firestore {
       allow get: if true;
       allow list, create, update, delete: if isAdmin();
 
+      // Archived jars are switched off for the au pair (the admin can still see everything).
+      function isOpen() {
+        return !get(/databases/$(database)/documents/aupairs/$(token)).data.get('archived', false);
+      }
+
       match /entries/{entryId} {
         // Reading entries requires knowing the token (it's in the path).
-        allow read: if true;
+        allow read: if isAdmin() || isOpen();
         allow write: if isAdmin();
       }
 
       // Holiday leave: she can see her own (token in the path), only the admin can change it.
       match /leave/{leaveId} {
-        allow read: if true;
+        allow read: if isAdmin() || isOpen();
         allow write: if isAdmin();
       }
     }

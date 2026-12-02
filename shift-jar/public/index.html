@@ -287,7 +287,7 @@
     visibility: hidden; opacity: 0;
   }
   #toast.show { transform: translate(-50%, 0); visibility: visible; opacity: 1; }
-  #toast { display: flex; align-items: center; gap: 12px; }
+  #toast { display: flex; align-items: center; gap: 12px; width: max-content; }
   #toast button { flex: none; border: 0; border-radius: 999px; background: var(--pink); color: #fff; font-weight: 700; padding: 8px 16px; min-height: 40px; cursor: pointer; }
 
   /* greeting + birthday chips */
@@ -331,6 +331,18 @@
   .private-card textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
   .lock-note { margin: -6px 0 10px; font-size: 14px; color: var(--ink-soft); }
   .saved-note { font-size: 13px; color: var(--ink-soft); margin-left: 6px; }
+  .archived-box { padding: 0; overflow: hidden; }
+  .archived-box summary { list-style: none; cursor: pointer; padding: 16px 20px; min-height: 56px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; }
+  .archived-box summary::-webkit-details-marker { display: none; }
+  .archived-box summary .chev2 { margin-left: auto; color: #e7b9cf; transition: transform .2s; font-size: 22px; }
+  .archived-box[open] summary .chev2 { transform: rotate(90deg); }
+  .archived-box .inner { padding: 0 16px 6px; }
+  .arch-item { display: flex; align-items: center; gap: 12px; padding: 10px 4px; border-top: 2px dotted var(--line); text-decoration: none; color: inherit; min-height: 56px; }
+  .arch-item .avatar { width: 44px; height: 44px; font-size: 24px; border-radius: 16px; filter: grayscale(.5); opacity: .8; }
+  .arch-item .txt { flex: 1; min-width: 0; }
+  .arch-item small { display: block; color: var(--ink-soft); }
+  .banner { background: #fff7e0; border-color: #ffe9a8; }
+  .banner p { margin: 0 0 12px; }
   .vis { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
   .vis.on { background: #dcf7ea; color: #2f9c6c; }
   .vis.off { background: #fff3c4; color: #8a6200; }
@@ -632,7 +644,7 @@ function loading() {
 }
 
 // ── data ─────────────────────────────────────────────────────
-const byDateDesc = (a, b) => b.date.localeCompare(a.date) || (b.created || 0) - (a.created || 0);
+const byDateDesc = (a, b) => b.date.localeCompare(a.date) || (b.created || 0) - (a.created || 0) || b.id.localeCompare(a.id);
 
 async function loadEntries(token) {
   const snap = await getDocs(collection(db, 'aupairs', token, 'entries'));
@@ -910,7 +922,22 @@ function history(p, editable) {
 async function showAuPair(token) {
   loading();
   let p;
-  try { p = await loadAuPair(token); } catch (e) { console.error(e); p = undefined; }
+  try {
+    const snap = await getDoc(doc(db, 'aupairs', token));
+    if (snap.exists() && snap.data().archived) {
+      const a = snap.data();
+      document.title = 'Shift Jar';
+      $app.innerHTML = `
+        <div class="brand"><span class="logo"><span class="heart">💖</span>Shift Jar</span></div>
+        <section class="card center" style="--c:${colorOf(a)}">
+          <div class="avatar big">${esc(a.emoji || '🌸')}</div>
+          <h1 class="balance">Thanks for everything, ${esc(a.name)}! 💕</h1>
+          <p class="sub">This Shift Jar has been closed. Wishing you lots of luck with your next adventure ✈️🌈</p>
+        </section>`;
+      return;
+    }
+    p = snap.exists() ? await loadAuPair(token) : null;
+  } catch (e) { console.error(e); p = undefined; }
   if (!p) {
     $app.innerHTML = `
       <div class="brand"><span class="logo"><span class="heart">💖</span>Shift Jar</span></div>
@@ -1017,8 +1044,20 @@ async function adminRoute(token) {
 
 function renderDashboard() {
   document.title = 'Shift Jar';
-  const total = state.list.reduce((s, p) => s + Math.max(0, balanceOf(p.entries).owed), 0);
-  const cards = state.list.map((p) => {
+  const active = state.list.filter((p) => !p.archived);
+  const archived = state.list.filter((p) => p.archived).sort((a, b) => (b.archivedAt || 0) - (a.archivedAt || 0));
+  const total = active.reduce((s, p) => s + Math.max(0, balanceOf(p.entries).owed), 0);
+  const archivedBox = archived.length ? `
+    <details class="card archived-box">
+      <summary>📦 Archived (${archived.length})<span class="chev2" aria-hidden="true">›</span></summary>
+      <div class="inner">${archived.map((p) => `
+        <a class="arch-item" href="#admin/${esc(p.token)}">
+          <div class="avatar" style="--c:${colorOf(p)}">${esc(p.emoji || '🌸')}</div>
+          <div class="txt"><b>${esc(p.name)}</b><small>${p.archivedAt ? `Archived ${esc(new Date(p.archivedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }))} · ` : ''}${esc(sentence(p.name, balanceOf(p.entries).owed).replace(/<[^>]+>/g, ''))}</small></div>
+          <span class="chev" aria-hidden="true">›</span>
+        </a>`).join('')}</div>
+    </details>` : '';
+  const cards = active.map((p) => {
     const { owed } = balanceOf(p.entries);
     return `
       <article class="card ap" style="--c:${colorOf(p)}">
@@ -1040,7 +1079,7 @@ function renderDashboard() {
   $app.innerHTML = `
     ${header()}
     <p class="greet">${esc(greeting())}</p>
-    ${state.list.length ? `
+    ${active.length ? `
       <section class="card summary">
         <div class="avatar" style="--c:#ffe1ec">🫶</div>
         <div><div class="big-num">${total}</div><p>${total === 1 ? 'shift' : 'shifts'} owed to you in total</p></div>
@@ -1051,7 +1090,8 @@ function renderDashboard() {
         <p class="sub">Add your au pairs to get started. Each one gets her own jar and private link.</p>
       </section>`}
     ${cards}
-    <button class="add-card" data-action="add-aupair">＋ Add an au pair</button>`;
+    <button class="add-card" data-action="add-aupair">＋ Add an au pair</button>
+    ${archivedBox}`;
 }
 
 function renderDetail() {
@@ -1060,15 +1100,21 @@ function renderDetail() {
   $app.innerHTML = `
     ${header()}
     <a class="back" href="#">← All au pairs</a>
+    ${p.archived ? `
+    <section class="card banner">
+      <h3>📦 ${esc(p.name)} is archived</h3>
+      <p>Her link is switched off and shows a friendly goodbye. Everything is still kept here for you.</p>
+      <button class="btn" data-action="unarchive">📤 Unarchive ${esc(p.name)}</button>
+    </section>` : ''}
     ${hero(p, false)}
-    <section class="card">
+    ${p.archived ? '' : `<section class="card">
       <h3>✍️ Add an IOU</h3>
       <div class="actions">
         <button class="btn" data-action="new-entry" data-kind="off"><span class="e">🌴</span>Gave her a day off</button>
         <button class="btn mint" data-action="new-entry" data-kind="repaid"><span class="e">💪</span>She made up a shift</button>
       </div>
-    </section>
-    <section class="card">
+    </section>`}
+    ${p.archived ? '' : `<section class="card">
       <h3>🔗 ${esc(p.name)}'s private link ${visTag(false)}</h3>
       <div class="linkbox">
         <input readonly value="${esc(linkFor(p.token))}" aria-label="Private link" onclick="this.select()">
@@ -1079,7 +1125,7 @@ function renderDetail() {
         <button class="btn soft small" data-action="open-link">👀 Preview her page</button>
         <button class="btn soft small" data-action="reset-link">🔄 Make a new link</button>
       </div>
-    </section>
+    </section>`}
     ${privateCard(p)}
     ${calendarCard(p, true)}
     ${leaveCard(p, true)}
@@ -1087,9 +1133,13 @@ function renderDetail() {
     <section class="card">
       <h3>⚙️ Settings</h3>
       <p class="lock-note">Her name, emoji, colour, birthday and arrival date show on her page ${visTag(true)}</p>
+      <p class="lock-note">📦 <b>Archive</b> when she leaves: her link switches off but everything is kept, and you can unarchive any time. 🗑️ <b>Delete</b> removes her and all her history for good.</p>
       <div class="row" style="margin-top:0">
         <button class="btn soft small" data-action="edit-aupair">🎨 Edit details</button>
-        <button class="btn danger small" data-action="remove-aupair">Remove ${esc(p.name)}</button>
+        ${p.archived
+          ? `<button class="btn soft small" data-action="unarchive">📤 Unarchive</button>`
+          : `<button class="btn soft small" data-action="archive">📦 Archive ${esc(p.name)}</button>`}
+        <button class="btn danger small" data-action="remove-aupair">🗑️ Delete ${esc(p.name)}</button>
       </div>
     </section>
     <a class="btn soft block back-bottom" href="#">← Back to all au pairs</a>`;
@@ -1272,6 +1322,19 @@ const actions = {
     toast(`${fmtDate(ds)}: ` + [...lv, ...es.map((e) => `${e.kind === 'off' ? '🌴' : '💪'} ${e.kind === 'off' ? (e.shifts > 1 ? `${e.shifts} days off` : 'day off') : (e.shifts > 1 ? `${e.shifts} shifts made up` : 'shift made up')}${e.note ? ` (${e.note})` : ''}`)].join(' · '));
   },
   'new-leave'() { leaveDialog(null); },
+  async archive() {
+    const p = state.current;
+    const ref = doc(db, 'aupairs', p.token);
+    await updateDoc(ref, { archived: true, archivedAt: Date.now() });
+    location.hash = '';
+    toast(`${p.name} archived 📦`, async () => { await updateDoc(ref, { archived: false }); location.hash = `#admin/${p.token}`; });
+  },
+  async unarchive() {
+    const p = state.current;
+    await updateDoc(doc(db, 'aupairs', p.token), { archived: false });
+    await adminRoute(p.token);
+    toast(`Welcome back, ${p.name}! Her link works again 💖`);
+  },
   'edit-leave'(el) { const l = state.current.leave.find((x) => x.id === el.dataset.id); if (l) leaveDialog(l); },
   async 'delete-leave'(el) {
     const p = state.current;
@@ -1350,7 +1413,7 @@ const actions = {
   },
   async 'remove-aupair'() {
     const p = state.current;
-    if (!confirm(`Remove ${p.name} and all her history?\n\nHer link will stop working. (You can tap Undo straight after, just in case.)`)) return;
+    if (!confirm(`Delete ${p.name} and all her history for good?\n\nHer link will stop working.${p.archived ? '' : ' If she has just left, Archive keeps everything instead.'}\n\n(You can tap Undo straight after, just in case.)`)) return;
     const priv = state.privateNotes || {};
     const batch = writeBatch(db);
     for (const e of p.entries) batch.delete(doc(db, 'aupairs', p.token, 'entries', e.id));
@@ -1359,7 +1422,7 @@ const actions = {
     batch.delete(doc(db, 'aupairs', p.token));
     await batch.commit();
     location.hash = '';
-    toast(`${p.name} removed. Bye bye 👋`, async () => {
+    toast(`${p.name} deleted 🗑️`, async () => {
       const { token, entries, leave, ...data } = p;
       const b = writeBatch(db);
       b.set(doc(db, 'aupairs', token), data);

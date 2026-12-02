@@ -49,6 +49,8 @@ You'll get a URL like `https://shift-jar-xxxx.web.app`.
 - On her page: **🌴 Gave her a day off** or **💪 She made up a shift**, with a date, how many shifts, and an optional note.
 - **🔗 Copy her link** (on the dashboard or her page), then paste it into WhatsApp or text. On a phone, **📤 Share…** opens the share sheet.
 - Made a mistake? Tap ✏️ or 🗑️ on any history entry.
+- **📦 Archive** an au pair when she leaves (⚙️ Settings on her page). She moves to the folded "Archived" list at the bottom of your dashboard and drops out of your total. Her link shows a friendly goodbye instead of her jar, but all her history is kept. **Unarchive** any time and the same link works again.
+- **🗑️ Delete** removes an au pair and all her history for good (with a few seconds to Undo).
 - Link got shared by accident? **🔄 Make a new link**. The old link stops working and her history is kept.
 
 ## On iPhone
