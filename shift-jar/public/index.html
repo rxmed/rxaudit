@@ -216,6 +216,8 @@
   dialog form { padding: 22px; }
   dialog h2 { margin: 0 0 4px; font-size: 23px; }
   .d-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+  .d-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .d-x { flex: none; width: 44px; height: 44px; margin: -8px -8px 0 0; border: 0; border-radius: 16px; background: #fff2f8; color: var(--pink-deep); font-size: 20px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
   .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .seg input, .picker input { position: absolute; opacity: 0; pointer-events: none; }
   .seg label { text-align: center; padding: 12px 8px; border-radius: 18px; background: #fff5fa; cursor: pointer; font-weight: 600; border: 3px solid transparent; }
@@ -234,7 +236,14 @@
   /* misc */
   .center { text-align: center; }
   .muted { color: var(--ink-soft); }
-  .back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px 0 4px; margin: -8px 0 4px; font-weight: 600; text-decoration: none; color: var(--ink-soft); }
+  .back {
+    position: sticky; top: max(10px, env(safe-area-inset-top)); z-index: 20;
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px 0 14px; margin: -6px 0 12px;
+    font-weight: 600; text-decoration: none; color: var(--pink-deep);
+    background: rgba(255,255,255,.92); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border-radius: 999px; box-shadow: 0 6px 18px -8px rgba(167,123,255,.6);
+  }
+  .back-bottom { margin-top: 4px; }
   .loading { text-align: center; padding: 80px 0; font-size: 18px; color: var(--ink-soft); }
   .loading .dots span { display: inline-block; font-size: 28px; animation: hop 1s ease-in-out infinite; }
   .loading .dots span:nth-child(2) { animation-delay: .15s; }
@@ -571,7 +580,7 @@ async function adminRoute(token) {
   } catch (e) {
     console.error(e);
     if (isPermissionError(e)) return showNotAdmin();
-    $app.innerHTML = `${header()}<section class="card center"><p>Something went wrong 😿</p><button class="btn" data-action="reload">Try again</button></section>`;
+    $app.innerHTML = `${header()}<section class="card center"><p>Something went wrong 😿</p><div class="row" style="justify-content:center"><a class="btn soft" href="#">← All au pairs</a><button class="btn" data-action="reload">Try again</button></div></section>`;
   }
 }
 
@@ -645,7 +654,8 @@ function renderDetail() {
         <button class="btn soft small" data-action="edit-aupair">🎨 Edit name &amp; look</button>
         <button class="btn danger small" data-action="remove-aupair">Remove ${esc(p.name)}</button>
       </div>
-    </section>`;
+    </section>
+    <a class="btn soft block back-bottom" href="#">← Back to all au pairs</a>`;
 }
 
 // ── dialogs ──────────────────────────────────────────────────
@@ -656,7 +666,16 @@ function openDialog(inner, onSubmit, setup) {
   document.body.append(dlg);
   const form = dlg.querySelector('form');
   const err = dlg.querySelector('.err');
-  dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
+  const h2 = form.querySelector('h2');
+  if (h2) {
+    const head = document.createElement('div');
+    head.className = 'd-head';
+    h2.replaceWith(head);
+    head.append(h2);
+    head.insertAdjacentHTML('beforeend', '<button class="d-x" type="button" data-close aria-label="Close">✕</button>');
+  }
+  dlg.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => dlg.close()));
+  dlg.addEventListener('click', (ev) => { if (ev.target === dlg) dlg.close(); }); // tap the dimmed area
   dlg.addEventListener('close', () => dlg.remove());
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
