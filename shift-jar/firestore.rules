@@ -14,7 +14,7 @@ service cloud.firestore {
       // Paste your admin user ID here (the app shows it to you the first
       // time you sign in). You can list more than one, e.g. ['uid1', 'uid2'].
       return request.auth != null
-        && request.auth.uid in ['PASTE_YOUR_ADMIN_UID_HERE'];
+        && request.auth.uid in ['ZK0hhcdgzKhT8JP4p0CF9NyarsE2'];
     }
 
     match /aupairs/{token} {
