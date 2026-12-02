@@ -292,6 +292,8 @@
 
   /* greeting + birthday chips */
   .greet { margin: -6px 6px 14px; font-size: 19px; font-weight: 500; }
+  .greet-row { display: flex; align-items: center; gap: 6px; margin: -10px 0 10px; }
+  .greet-row .greet { margin: 0 0 0 6px; }
   .chip { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 3px 10px; border-radius: 999px; background: #fff3c4; color: #8a6200; font-size: 13px; font-weight: 600; }
   .hero .chip { margin: 0 0 10px; font-size: 15px; padding: 5px 14px; }
   .bday-row { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
@@ -967,7 +969,14 @@ async function showAuPair(token) {
 // ── admin ────────────────────────────────────────────────────
 let currentUser = null;
 let authKnown = false;
-let state = { list: [], current: null };
+let state = { list: [], current: null, adminName: undefined };
+
+// Each admin's own display name, kept in the admin-only /private collection
+async function loadAdminName() {
+  if (state.adminName !== undefined || !currentUser) return;
+  const snap = await getDoc(doc(db, 'private', `admin-${currentUser.uid}`));
+  state.adminName = snap.exists() ? (snap.data().name || '') : '';
+}
 
 function header() {
   return `
@@ -1033,7 +1042,8 @@ async function adminRoute(token) {
       state.privateNotes = priv;
       renderDetail();
     } else {
-      state.list = await loadAll();
+      const [list] = await Promise.all([loadAll(), loadAdminName()]);
+      state.list = list;
       state.current = null;
       renderDashboard();
     }
@@ -1080,7 +1090,12 @@ function renderDashboard() {
   }).join('');
   $app.innerHTML = `
     ${header()}
-    <p class="greet">${esc(greeting())}</p>
+    <div class="greet-row">
+      <p class="greet">${esc(greeting(state.adminName))}</p>
+      ${state.adminName
+        ? '<button class="icon-btn" data-action="edit-my-name" aria-label="Change your name">✏️</button>'
+        : '<button class="btn ghost small" data-action="edit-my-name">✏️ Add your name</button>'}
+    </div>
     ${active.length ? `
       <section class="card summary">
         <div class="avatar" style="--c:#ffe1ec">🫶</div>
@@ -1324,6 +1339,20 @@ const actions = {
     toast(`${fmtDate(ds)}: ` + [...lv, ...es.map((e) => `${e.kind === 'off' ? '🌴' : '💪'} ${e.kind === 'off' ? (e.shifts > 1 ? `${e.shifts} days off` : 'day off') : (e.shifts > 1 ? `${e.shifts} shifts made up` : 'shift made up')}${e.note ? ` (${e.note})` : ''}`)].join(' · '));
   },
   'new-leave'() { leaveDialog(null); },
+  'edit-my-name'() {
+    openDialog(`
+      <h2>👋 Your name</h2>
+      <p class="lock-note" style="margin:6px 0 0">Used to greet you on this login ${visTag(false)}</p>
+      <label class="f" for="my-nm">Name</label>
+      <input class="in" id="my-nm" name="name" maxlength="30" value="${esc(state.adminName || '')}" placeholder="e.g. Emily">`,
+    async (f) => {
+      const name = String(f.get('name') || '').trim();
+      await setDoc(doc(db, 'private', `admin-${currentUser.uid}`), { name, updated: Date.now() });
+      state.adminName = name;
+      renderDashboard();
+      toast(name ? `Hi ${name}! 👋` : 'Name removed');
+    }, (form) => form.querySelector('#my-nm').focus());
+  },
   async archive() {
     const p = state.current;
     const ref = doc(db, 'aupairs', p.token);
@@ -1458,6 +1487,7 @@ decorateBackground();
 window.addEventListener('hashchange', route);
 onAuthStateChanged(auth, (u) => {
   const changed = !authKnown || currentUser?.uid !== u?.uid;
+  if (currentUser?.uid !== u?.uid) state.adminName = undefined;
   currentUser = u;
   authKnown = true;
   if (changed && !auPairToken()) route();

@@ -11,10 +11,13 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     function isAdmin() {
-      // Paste your admin user ID here (the app shows it to you the first
-      // time you sign in). You can list more than one, e.g. ['uid1', 'uid2'].
+      // Admin user IDs (Firebase console → Authentication → Users → User UID).
+      // To add another admin, add their ID to this list.
       return request.auth != null
-        && request.auth.uid in ['ZK0hhcdgzKhT8JP4p0CF9NyarsE2'];
+        && request.auth.uid in [
+          'ZK0hhcdgzKhT8JP4p0CF9NyarsE2', // first admin
+          'PASTE_EMILY_UID_HERE'          // Emily
+        ];
     }
 
     match /aupairs/{token} {
