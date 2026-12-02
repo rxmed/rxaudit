@@ -1,5 +1,5 @@
 {
   "projects": {
-    "default": "YOUR-SHIFT-JAR-PROJECT-ID"
+    "default": "shift-jar"
   }
 }
