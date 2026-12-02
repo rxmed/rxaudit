@@ -49,6 +49,10 @@ You'll get a URL like `https://shift-jar-xxxx.web.app`.
 - Made a mistake? Tap ✏️ or 🗑️ on any history entry.
 - Link got shared by accident? **🔄 Make a new link**. The old link stops working and her history is kept.
 
+## On iPhone
+Ask each girl to open her link in **Safari**, tap **Share → Add to Home Screen**. She gets a little
+💖 jar icon that opens straight to her own jar, like an app. You can do the same with the admin page.
+
 ## How privacy works
 Each au pair's data is stored under her link's long random code (192 bits, unguessable).
 The Firestore rules let anyone fetch a jar *only by its exact code*, and only the admin can list
