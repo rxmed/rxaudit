@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shift Jar</title>
+<meta name="theme-color" content="#ffe3ef">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shift Jar">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💖</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg1: #fff0f6;
+    --bg2: #f1e7ff;
+    --ink: #5b3a5e;
+    --ink-soft: #8d6f90;
+    --card: #ffffff;
+    --pink: #ff6fa8;
+    --pink-deep: #f0518f;
+    --lav: #a77bff;
+    --mint: #5fcf9e;
+    --line: #f6d5e5;
+    --c: #ffc8dd; /* per-au-pair colour, overridden inline */
+    --radius: 28px;
+    --shadow: 0 10px 0 -2px rgba(240, 81, 143, .10), 0 18px 40px -18px rgba(167, 123, 255, .45);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Fredoka', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(160deg, var(--bg1) 0%, #ffeaf3 40%, var(--bg2) 100%) fixed;
+    background-color: var(--bg1);
+    line-height: 1.4;
+    overflow-x: hidden;
+  }
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: max(20px, env(safe-area-inset-top)) 16px 60px;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  a { color: var(--pink-deep); }
+
+  /* floating background doodles */
+  .doodles { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .doodles span {
+    position: absolute; opacity: .35; font-size: 26px;
+    animation: floaty 9s ease-in-out infinite;
+  }
+  @keyframes floaty { 0%,100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-18px) rotate(8deg); } }
+
+  /* header */
+  .brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 4px 18px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 26px; letter-spacing: .3px; text-decoration: none; color: var(--ink); }
+  .logo .heart { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 16px; background: #fff; box-shadow: var(--shadow); font-size: 24px; animation: beat 2.4s ease-in-out infinite; }
+  @keyframes beat { 0%,100% { transform: scale(1); } 12% { transform: scale(1.14); } 24% { transform: scale(1); } 36% { transform: scale(1.08); } }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 22px;
+    margin-bottom: 18px;
+    border: 3px solid #fff;
+  }
+  .card h3 { margin: 0 0 12px; font-size: 19px; font-weight: 600; }
+
+  /* buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border: 0; cursor: pointer; border-radius: 999px;
+    padding: 12px 20px; font-weight: 600; font-size: 16px;
+    background: var(--pink); color: #fff;
+    box-shadow: 0 5px 0 var(--pink-deep);
+    transition: transform .12s ease, box-shadow .12s ease, filter .12s;
+    text-decoration: none; white-space: nowrap;
+  }
+  .btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+  .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--pink-deep); }
+  .btn.soft { background: #fff2f8; color: var(--pink-deep); box-shadow: 0 4px 0 #f8cfe1; }
+  .btn.soft:active { box-shadow: 0 1px 0 #f8cfe1; }
+  .btn.lav { background: var(--lav); box-shadow: 0 5px 0 #8558e6; }
+  .btn.mint { background: var(--mint); box-shadow: 0 5px 0 #3fae7f; }
+  .btn.ghost { background: transparent; box-shadow: none; color: var(--ink-soft); padding: 8px 12px; }
+  .btn.ghost:active { transform: none; }
+  .btn.danger { background: #fff; color: #e2466d; box-shadow: 0 4px 0 #ffd0dc; border: 2px solid #ffd0dc; }
+  .btn.small { padding: 8px 14px; font-size: 14px; }
+  .btn.block { width: 100%; }
+  .icon-btn { border: 0; background: #fff5fa; width: 38px; height: 38px; border-radius: 14px; cursor: pointer; font-size: 17px; flex: none; }
+  .icon-btn:hover { background: #ffe6f1; }
+
+  /* avatars */
+  .avatar {
+    flex: none; display: grid; place-items: center;
+    width: 58px; height: 58px; border-radius: 22px;
+    background: var(--c); font-size: 32px;
+    box-shadow: inset 0 -5px 0 rgba(0,0,0,.06);
+  }
+  .avatar.big { width: 96px; height: 96px; border-radius: 34px; font-size: 54px; margin: -6px auto 10px; animation: wiggle 3.5s ease-in-out infinite; }
+  @keyframes wiggle { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+
+  /* dashboard */
+  .summary { display: flex; align-items: center; gap: 14px; background: linear-gradient(120deg, #fff 0%, #fff6fb 100%); }
+  .summary .big-num { font-size: 40px; font-weight: 700; color: var(--pink-deep); line-height: 1; }
+  .summary p { margin: 0; color: var(--ink-soft); }
+  .ap { padding: 16px; position: relative; overflow: hidden; }
+  .ap::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 8px; background: var(--c); }
+  .ap-main { display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; }
+  .ap-main .txt { flex: 1; min-width: 0; }
+  .ap-bal { margin: 0; font-size: 19px; font-weight: 500; }
+  .ap-bal b { font-weight: 700; }
+  .mini { margin-top: 4px; font-size: 15px; letter-spacing: 1px; min-height: 20px; color: var(--ink-soft); }
+  .chev { font-size: 30px; color: #e7b9cf; }
+  .ap-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .add-card {
+    width: 100%; border: 3px dashed #f3b5d0; background: rgba(255,255,255,.55);
+    border-radius: var(--radius); padding: 20px; cursor: pointer; font-weight: 600; font-size: 17px;
+    color: var(--pink-deep); transition: transform .15s, background .15s;
+  }
+  .add-card:hover { background: #fff; transform: scale(1.01); }
+
+  /* hero */
+  .hero { text-align: center; padding-top: 26px; background: radial-gradient(circle at 50% 0%, var(--c) 0%, #fff 62%); }
+  .balance { margin: 4px 0 2px; font-size: 30px; font-weight: 600; line-height: 1.15; }
+  .balance b { font-weight: 700; }
+  .balance .num { color: var(--pink-deep); }
+  .sub { margin: 0 0 16px; color: var(--ink-soft); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  .stats div { background: #fff7fb; border-radius: 20px; padding: 12px 8px; font-size: 14px; color: var(--ink-soft); }
+  .stats span { display: block; font-size: 28px; font-weight: 700; color: var(--ink); }
+
+  /* the jar */
+  .jar-wrap { display: flex; flex-direction: column; align-items: center; margin: 6px auto 0; }
+  .lid {
+    width: 128px; height: 24px; border-radius: 12px 12px 6px 6px;
+    background: repeating-linear-gradient(90deg, #ff8fbd 0 10px, #ff7aaf 10px 20px);
+    box-shadow: 0 4px 0 #f0518f; position: relative; z-index: 2;
+  }
+  .neck { width: 116px; height: 12px; background: rgba(255, 210, 230, .7); border-left: 4px solid #f7bfd7; border-right: 4px solid #f7bfd7; }
+  .jar {
+    position: relative; width: 196px; min-height: 196px; padding: 16px 14px;
+    border: 4px solid #f7bfd7; border-top-width: 0;
+    border-radius: 26px 26px 56px 56px;
+    background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255, 228, 240, .85));
+    display: flex; flex-wrap: wrap-reverse; align-content: flex-start; justify-content: center; gap: 2px;
+    overflow: hidden;
+  }
+  .jar::after {
+    content: ''; position: absolute; left: 16px; top: 18px; width: 14px; height: 90px;
+    border-radius: 10px; background: rgba(255,255,255,.85); pointer-events: none;
+  }
+  .tok { font-size: 30px; line-height: 1.15; display: inline-block; animation: drop .55s cubic-bezier(.3,1.6,.5,1) both; animation-delay: calc(var(--i) * 70ms); }
+  @keyframes drop { from { transform: translateY(-150px) scale(.4) rotate(-30deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  .jar .empty { align-self: center; margin: auto; color: #d49bb6; font-weight: 600; }
+  .jar .more { width: 100%; text-align: center; font-weight: 700; color: var(--pink-deep); }
+
+  /* action buttons on detail */
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .actions .btn { flex-direction: column; white-space: normal; padding: 16px 10px; border-radius: 24px; font-size: 15px; line-height: 1.2; }
+  .actions .btn .e { font-size: 30px; }
+
+  /* link box */
+  .linkbox { display: flex; gap: 8px; align-items: center; }
+  .linkbox input { flex: 1; min-width: 0; border: 2px solid var(--line); border-radius: 16px; padding: 10px 12px; background: #fffafd; font-size: 14px; color: var(--ink-soft); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+  /* history */
+  .history { list-style: none; margin: 0; padding: 0; }
+  .entry { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 2px dotted var(--line); }
+  .entry:first-child { border-top: 0; }
+  .e-ico { flex: none; width: 44px; height: 44px; border-radius: 16px; display: grid; place-items: center; font-size: 22px; background: #fff1f7; }
+  .entry.repaid .e-ico { background: #e9fbf2; }
+  .e-main { flex: 1; min-width: 0; }
+  .e-main b { font-weight: 600; }
+  .e-date { display: block; font-size: 14px; color: var(--ink-soft); }
+  .e-note { margin: 3px 0 0; font-size: 14px; color: var(--ink); background: #fff8fb; border-radius: 10px; padding: 4px 8px; display: inline-block; overflow-wrap: anywhere; }
+  .e-amt { flex: none; font-weight: 700; font-size: 15px; padding: 4px 10px; border-radius: 999px; background: #ffe4ef; color: var(--pink-deep); }
+  .entry.repaid .e-amt { background: #dcf7ea; color: #2f9c6c; }
+  .e-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .e-tools { display: flex; gap: 6px; }
+  .e-tools .icon-btn { width: 34px; height: 34px; font-size: 15px; border-radius: 12px; }
+  .nothing { text-align: center; color: var(--ink-soft); padding: 10px 0 4px; }
+
+  /* forms + dialogs */
+  label.f { display: block; font-weight: 600; margin: 14px 0 6px; }
+  .in {
+    width: 100%; border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px;
+    background: #fffafd; font-size: 16px; outline: none;
+  }
+  .in:focus { border-color: var(--pink); background: #fff; }
+  dialog {
+    border: 0; padding: 0; border-radius: 30px; width: min(440px, calc(100vw - 32px));
+    color: var(--ink); background: #fff; box-shadow: 0 30px 80px -20px rgba(167, 123, 255, .55);
+  }
+  dialog::backdrop { background: rgba(91, 58, 94, .35); backdrop-filter: blur(3px); }
+  dialog[open] { animation: popin .28s cubic-bezier(.3,1.5,.5,1); }
+  @keyframes popin { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+  dialog form { padding: 22px; }
+  dialog h2 { margin: 0 0 4px; font-size: 23px; }
+  .d-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .seg input, .picker input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label { text-align: center; padding: 12px 8px; border-radius: 18px; background: #fff5fa; cursor: pointer; font-weight: 600; border: 3px solid transparent; }
+  .seg input:checked + label { border-color: var(--pink); background: #ffe8f2; }
+  .seg input:focus-visible + label, .picker input:focus-visible + label { outline: 3px solid var(--lav); }
+  .stepper { display: flex; align-items: center; gap: 14px; }
+  .stepper button { width: 46px; height: 46px; border-radius: 16px; border: 0; background: #ffe8f2; font-size: 24px; font-weight: 700; color: var(--pink-deep); cursor: pointer; }
+  .stepper output { font-size: 30px; font-weight: 700; min-width: 40px; text-align: center; }
+  .picker { display: flex; flex-wrap: wrap; gap: 8px; }
+  .picker label { width: 46px; height: 46px; display: grid; place-items: center; font-size: 24px; border-radius: 16px; background: #fff5fa; cursor: pointer; border: 3px solid transparent; transition: transform .1s; }
+  .picker label:hover { transform: scale(1.08); }
+  .picker input:checked + label { border-color: var(--pink); transform: scale(1.1); }
+  .picker.colors label { border-radius: 50%; }
+  .err { color: #e2466d; font-weight: 500; margin: 10px 0 0; min-height: 1em; }
+
+  /* misc */
+  .center { text-align: center; }
+  .muted { color: var(--ink-soft); }
+  .back { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 12px 4px; font-weight: 600; text-decoration: none; color: var(--ink-soft); }
+  .loading { text-align: center; padding: 80px 0; font-size: 18px; color: var(--ink-soft); }
+  .loading .dots span { display: inline-block; font-size: 28px; animation: hop 1s ease-in-out infinite; }
+  .loading .dots span:nth-child(2) { animation-delay: .15s; }
+  .loading .dots span:nth-child(3) { animation-delay: .3s; }
+  @keyframes hop { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-14px); } }
+  .tip { font-size: 14px; color: var(--ink-soft); text-align: center; margin-top: 6px; }
+  .uid { font-family: ui-monospace, monospace; font-size: 13px; word-break: break-all; background: #fff5fa; padding: 8px 10px; border-radius: 12px; }
+
+  #toast {
+    position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 60;
+    transform: translate(-50%, 140%); transition: transform .35s cubic-bezier(.3,1.5,.5,1);
+    background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 999px; font-weight: 500;
+    box-shadow: 0 12px 30px -10px rgba(91,58,94,.6); max-width: calc(100vw - 32px); text-align: center;
+    visibility: hidden; opacity: 0;
+  }
+  #toast.show { transform: translate(-50%, 0); visibility: visible; opacity: 1; }
+
+  .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 55; }
+  .confetti span { position: absolute; top: -50px; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(115vh) rotate(600deg); } }
+
+  @media (max-width: 400px) {
+    .balance { font-size: 26px; }
+    .ap-bal { font-size: 17px; }
+    .avatar { width: 50px; height: 50px; font-size: 28px; border-radius: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="doodles" aria-hidden="true">
+  <span style="left:6%;top:12%">🌸</span>
+  <span style="left:86%;top:8%;animation-delay:-2s">✨</span>
+  <span style="left:90%;top:46%;animation-delay:-4s">💕</span>
+  <span style="left:3%;top:58%;animation-delay:-6s">⭐</span>
+  <span style="left:80%;top:84%;animation-delay:-3s">🌷</span>
+  <span style="left:12%;top:90%;animation-delay:-5s">🎀</span>
+</div>
+<main id="app"><div class="loading"><div class="dots"><span>💖</span><span>💖</span><span>💖</span></div></div></main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {
+  getFirestore, connectFirestoreEmulator, collection, doc, getDoc, getDocs,
+  setDoc, addDoc, updateDoc, deleteDoc, writeBatch
+} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {
+  getAuth, connectAuthEmulator, onAuthStateChanged,
+  signInWithEmailAndPassword, signOut, sendPasswordResetEmail
+} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+
+// ─────────────────────────────────────────────────────────────
+// 1) Paste your Firebase web config here (Project settings → Your apps).
+// ─────────────────────────────────────────────────────────────
+const FIREBASE_CONFIG = {
+  apiKey: 'PASTE_API_KEY',
+  authDomain: 'PASTE_PROJECT_ID.firebaseapp.com',
+  projectId: 'PASTE_PROJECT_ID',
+  appId: 'PASTE_APP_ID',
+};
+
+// On localhost the app talks to the Firebase emulators instead (see README).
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+const app = initializeApp(LOCAL
+  ? { apiKey: 'demo-key', authDomain: 'localhost', projectId: 'demo-shift-jar' }
+  : FIREBASE_CONFIG);
+const db = getFirestore(app);
+const auth = getAuth(app);
+if (LOCAL) {
+  connectFirestoreEmulator(db, '127.0.0.1', 8080);
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+}
+
+// ── little helpers ───────────────────────────────────────────
+const $app = document.getElementById('app');
+const EMOJIS = ['🌸', '🦄', '🐰', '🍓', '🌈', '🐱', '🦋', '🍒', '🐼', '🌻', '🧁', '🐣', '🦊', '🐨', '🍑', '🌙'];
+const COLORS = ['#ffc8dd', '#dccbff', '#bdf0d8', '#ffd9bd', '#c6e5ff', '#fff0a6'];
+const MAX_TOKENS_SHOWN = 24;
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const shifts = (n) => `${n} shift${n === 1 ? '' : 's'}`;
+const pad = (n) => String(n).padStart(2, '0');
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+function fmtDate(s) {
+  const [y, m, d] = s.split('-').map(Number);
+  const opts = { weekday: 'short', day: 'numeric', month: 'short' };
+  if (y !== new Date().getFullYear()) opts.year = 'numeric';
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, opts);
+}
+function newToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(24));
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+const linkFor = (token) => `${location.origin}${location.pathname}#p=${token}`;
+const colorOf = (p) => (COLORS.includes(p.color) ? p.color : COLORS[0]);
+
+function balanceOf(entries) {
+  let off = 0, back = 0;
+  for (const e of entries) { if (e.kind === 'off') off += e.shifts; else back += e.shifts; }
+  return { off, back, owed: off - back };
+}
+function sentence(name, owed) {
+  const n = `<b>${esc(name)}</b>`;
+  if (owed > 0) return `${n} owes <span class="num">${shifts(owed)}</span>`;
+  if (owed < 0) return `${n} is owed <span class="num">${shifts(-owed)}</span>`;
+  return `${n} is all square! 🎉`;
+}
+function miniTokens(owed) {
+  const n = Math.abs(owed);
+  if (!n) return '✨ nothing owed ✨';
+  const icon = owed > 0 ? '💖' : '⭐';
+  return icon.repeat(Math.min(n, 12)) + (n > 12 ? ` +${n - 12}` : '');
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = document.createElement('div');
+  box.className = 'confetti';
+  const bits = ['🎉', '✨', '💖', '⭐', '🌸', '🎀', '💕'];
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement('span');
+    s.textContent = bits[i % bits.length];
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.fontSize = 16 + Math.random() * 20 + 'px';
+    s.style.animationDelay = Math.random() * 0.7 + 's';
+    s.style.animationDuration = 1.8 + Math.random() * 1.6 + 's';
+    box.append(s);
+  }
+  document.body.append(box);
+  setTimeout(() => box.remove(), 4500);
+}
+
+async function copyText(text, msg) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.append(ta); ta.select();
+    document.execCommand('copy'); ta.remove();
+  }
+  toast(msg);
+}
+
+function loading() {
+  $app.innerHTML = `<div class="loading"><div class="dots"><span>💖</span><span>💖</span><span>💖</span></div></div>`;
+}
+
+// ── data ─────────────────────────────────────────────────────
+const byDateDesc = (a, b) => b.date.localeCompare(a.date) || (b.created || 0) - (a.created || 0);
+
+async function loadEntries(token) {
+  const snap = await getDocs(collection(db, 'aupairs', token, 'entries'));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort(byDateDesc);
+}
+async function loadAuPair(token) {
+  const snap = await getDoc(doc(db, 'aupairs', token));
+  if (!snap.exists()) return null;
+  return { token, ...snap.data(), entries: await loadEntries(token) };
+}
+async function loadAll() {
+  const snap = await getDocs(collection(db, 'aupairs'));
+  const list = await Promise.all(snap.docs.map(async (d) => ({ token: d.id, ...d.data(), entries: await loadEntries(d.id) })));
+  return list.sort((a, b) => (a.created || 0) - (b.created || 0));
+}
+
+// ── shared pieces ────────────────────────────────────────────
+function jar(owed) {
+  const n = Math.abs(owed);
+  const icon = owed > 0 ? '💖' : '⭐';
+  const shown = Math.min(n, MAX_TOKENS_SHOWN);
+  const label = owed > 0 ? `A jar with ${shifts(n)} owed` : owed < 0 ? `A jar with ${shifts(n)} of credit` : 'An empty jar';
+  const toks = Array.from({ length: shown }, (_, i) => `<span class="tok" style="--i:${i}">${icon}</span>`).join('');
+  return `
+    <div class="jar-wrap" role="img" aria-label="${label}">
+      <div class="lid"></div><div class="neck"></div>
+      <div class="jar">${n ? toks : '<span class="empty">✨ empty ✨</span>'}${n > shown ? `<span class="more">+${n - shown} more</span>` : ''}</div>
+    </div>`;
+}
+
+function hero(p, forAuPair) {
+  const { off, back, owed } = balanceOf(p.entries);
+  const sub = owed > 0
+    ? (forAuPair ? 'Every heart in the jar is one shift to make up 💕' : 'Every heart in the jar is one shift to make up')
+    : owed < 0 ? 'Every star is an extra shift worked ⭐'
+    : 'Nothing owed either way. Yay!';
+  return `
+    <section class="card hero" style="--c:${colorOf(p)}">
+      <div class="avatar big">${esc(p.emoji || '🌸')}</div>
+      <h1 class="balance">${sentence(p.name, owed)}</h1>
+      <p class="sub">${sub}</p>
+      ${jar(owed)}
+      <div class="stats">
+        <div><span>${off}</span>${off === 1 ? 'day' : 'days'} off given 🌴</div>
+        <div><span>${back}</span>${back === 1 ? 'shift' : 'shifts'} made up 💪</div>
+      </div>
+    </section>`;
+}
+
+function history(p, editable) {
+  if (!p.entries.length) return `<section class="card"><h3>📖 History</h3><p class="nothing">No IOUs yet. The jar is empty! 🌈</p></section>`;
+  const items = p.entries.map((e) => {
+    const off = e.kind === 'off';
+    return `
+      <li class="entry ${off ? 'off' : 'repaid'}">
+        <span class="e-ico">${off ? '🌴' : '💪'}</span>
+        <div class="e-main">
+          <b>${off ? (e.shifts > 1 ? `${e.shifts} days off` : 'Day off') : (e.shifts > 1 ? `${e.shifts} shifts made up` : 'Shift made up')}</b>
+          <span class="e-date">${esc(fmtDate(e.date))}</span>
+          ${e.note ? `<span class="e-note">${esc(e.note)}</span>` : ''}
+        </div>
+        <div class="e-side">
+          <span class="e-amt">${off ? '+' : '−'}${e.shifts} 💖</span>
+          ${editable ? `<div class="e-tools">
+            <button class="icon-btn" data-action="edit-entry" data-id="${esc(e.id)}" aria-label="Edit">✏️</button>
+            <button class="icon-btn" data-action="delete-entry" data-id="${esc(e.id)}" aria-label="Delete">🗑️</button>
+          </div>` : ''}
+        </div>
+      </li>`;
+  }).join('');
+  return `<section class="card"><h3>📖 History</h3><ul class="history">${items}</ul></section>`;
+}
+
+// ── au pair's own page (read-only, via private link) ─────────
+async function showAuPair(token) {
+  loading();
+  let p;
+  try { p = await loadAuPair(token); } catch (e) { console.error(e); p = undefined; }
+  if (!p) {
+    $app.innerHTML = `
+      <div class="brand"><span class="logo"><span class="heart">💖</span>Shift Jar</span></div>
+      <section class="card center">
+        <div class="avatar big" style="--c:#ffe1ec">🥺</div>
+        <h1 class="balance">Oops, this link doesn't work</h1>
+        <p class="sub">${p === null ? 'It may have been replaced with a new one. Ask for your fresh link!' : 'Something went wrong loading your jar. Please try again in a moment.'}</p>
+      </section>`;
+    return;
+  }
+  document.title = `${p.name}'s Shift Jar`;
+  $app.innerHTML = `
+    <div class="brand"><span class="logo"><span class="heart">💖</span>Shift Jar</span></div>
+    <p class="center muted" style="margin:-8px 0 14px">Hi ${esc(p.name)}! ${esc(p.emoji || '🌸')} This is your own private jar.</p>
+    ${hero(p, true)}
+    ${history(p, false)}
+    <p class="tip">📌 Bookmark this page or add it to your home screen to check anytime.<br>It's just for you, so please don't share the link.</p>`;
+  if (balanceOf(p.entries).owed === 0 && p.entries.length) confetti();
+}
+
+// ── admin ────────────────────────────────────────────────────
+let currentUser = null;
+let authKnown = false;
+let state = { list: [], current: null };
+
+function header() {
+  return `
+    <div class="brand">
+      <a class="logo" href="#"><span class="heart">💖</span>Shift Jar</a>
+      <button class="btn ghost small" data-action="signout">Sign out 👋</button>
+    </div>`;
+}
+
+function showLogin() {
+  $app.innerHTML = `
+    <div class="brand"><span class="logo"><span class="heart">💖</span>Shift Jar</span></div>
+    <section class="card">
+      <div class="avatar big" style="--c:#ffe1ec">🔐</div>
+      <h1 class="balance center" style="font-size:25px">Admin sign in</h1>
+      <p class="sub center">Keep track of everyone's shift IOUs.</p>
+      <form id="login">
+        <label class="f" for="em">Email</label>
+        <input class="in" id="em" name="email" type="email" autocomplete="username" required>
+        <label class="f" for="pw">Password</label>
+        <input class="in" id="pw" name="password" type="password" autocomplete="current-password" required>
+        <p class="err" id="login-err"></p>
+        <button class="btn block" type="submit">Let me in ✨</button>
+        <p class="center" style="margin:14px 0 0"><button class="btn ghost small" type="button" data-action="forgot">Forgot password?</button></p>
+      </form>
+    </section>`;
+  document.getElementById('login').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const f = new FormData(ev.target);
+    const err = document.getElementById('login-err');
+    err.textContent = '';
+    try {
+      await signInWithEmailAndPassword(auth, f.get('email').trim(), f.get('password'));
+    } catch (e) {
+      err.textContent = 'Hmm, that email or password didn\'t work 🙈';
+    }
+  });
+}
+
+function showNotAdmin() {
+  $app.innerHTML = `
+    ${header()}
+    <section class="card">
+      <h3>🙈 Almost there!</h3>
+      <p>You're signed in, but this account isn't set as the admin yet.</p>
+      <p>Paste this user ID into <b>firestore.rules</b> (where it says <code>PASTE_YOUR_ADMIN_UID_HERE</code>) and deploy the rules again:</p>
+      <p class="uid">${esc(currentUser.uid)}</p>
+      <button class="btn soft small" data-action="copy-uid">📋 Copy my ID</button>
+    </section>`;
+}
+
+const isPermissionError = (e) => e && (e.code === 'permission-denied' || /permission/i.test(e.message || ''));
+
+async function adminRoute(token) {
+  if (!authKnown) return loading();
+  if (!currentUser) return showLogin();
+  loading();
+  try {
+    if (token) {
+      const p = await loadAuPair(token);
+      if (!p) { location.hash = ''; return; }
+      state.current = p;
+      renderDetail();
+    } else {
+      state.list = await loadAll();
+      state.current = null;
+      renderDashboard();
+    }
+  } catch (e) {
+    console.error(e);
+    if (isPermissionError(e)) return showNotAdmin();
+    $app.innerHTML = `${header()}<section class="card center"><p>Something went wrong 😿</p><button class="btn" data-action="reload">Try again</button></section>`;
+  }
+}
+
+function renderDashboard() {
+  document.title = 'Shift Jar';
+  const total = state.list.reduce((s, p) => s + Math.max(0, balanceOf(p.entries).owed), 0);
+  const cards = state.list.map((p) => {
+    const { owed } = balanceOf(p.entries);
+    return `
+      <article class="card ap" style="--c:${colorOf(p)}">
+        <a class="ap-main" href="#admin/${esc(p.token)}">
+          <div class="avatar">${esc(p.emoji || '🌸')}</div>
+          <div class="txt">
+            <p class="ap-bal">${sentence(p.name, owed)}</p>
+            <div class="mini">${miniTokens(owed)}</div>
+          </div>
+          <span class="chev" aria-hidden="true">›</span>
+        </a>
+        <div class="ap-actions">
+          <button class="btn soft small" data-action="copy-link" data-token="${esc(p.token)}">🔗 Copy her link</button>
+          <a class="btn soft small" href="#admin/${esc(p.token)}">✏️ Add IOU</a>
+        </div>
+      </article>`;
+  }).join('');
+  $app.innerHTML = `
+    ${header()}
+    ${state.list.length ? `
+      <section class="card summary">
+        <div class="avatar" style="--c:#ffe1ec">🫶</div>
+        <div><div class="big-num">${total}</div><p>${total === 1 ? 'shift' : 'shifts'} owed to you in total</p></div>
+      </section>` : `
+      <section class="card center">
+        <div class="avatar big" style="--c:#ffe1ec">👋</div>
+        <h1 class="balance" style="font-size:24px">Welcome to Shift Jar!</h1>
+        <p class="sub">Add your au pairs to get started. Each one gets her own jar and private link.</p>
+      </section>`}
+    ${cards}
+    <button class="add-card" data-action="add-aupair">＋ Add an au pair</button>`;
+}
+
+function renderDetail() {
+  const p = state.current;
+  document.title = `${p.name} · Shift Jar`;
+  $app.innerHTML = `
+    ${header()}
+    <a class="back" href="#">← All au pairs</a>
+    ${hero(p, false)}
+    <section class="card">
+      <h3>✍️ Add an IOU</h3>
+      <div class="actions">
+        <button class="btn" data-action="new-entry" data-kind="off"><span class="e">🌴</span>Gave her a day off</button>
+        <button class="btn mint" data-action="new-entry" data-kind="repaid"><span class="e">💪</span>She made up a shift</button>
+      </div>
+    </section>
+    <section class="card">
+      <h3>🔗 ${esc(p.name)}'s private link</h3>
+      <div class="linkbox">
+        <input readonly value="${esc(linkFor(p.token))}" aria-label="Private link" onclick="this.select()">
+        <button class="btn small" data-action="copy-link" data-token="${esc(p.token)}">Copy</button>
+      </div>
+      <div class="row">
+        ${navigator.share ? `<button class="btn soft small" data-action="share-link">📤 Share…</button>` : ''}
+        <button class="btn soft small" data-action="open-link">👀 Preview her page</button>
+        <button class="btn soft small" data-action="reset-link">🔄 Make a new link</button>
+      </div>
+    </section>
+    ${history(p, true)}
+    <section class="card">
+      <h3>⚙️ Settings</h3>
+      <div class="row" style="margin-top:0">
+        <button class="btn soft small" data-action="edit-aupair">🎨 Edit name &amp; look</button>
+        <button class="btn danger small" data-action="remove-aupair">Remove ${esc(p.name)}</button>
+      </div>
+    </section>`;
+}
+
+// ── dialogs ──────────────────────────────────────────────────
+function openDialog(inner, onSubmit, setup) {
+  const dlg = document.createElement('dialog');
+  dlg.innerHTML = `<form novalidate>${inner}<p class="err"></p>
+    <div class="d-actions"><button class="btn ghost" type="button" data-close>Cancel</button><button class="btn" type="submit">Save 💖</button></div></form>`;
+  document.body.append(dlg);
+  const form = dlg.querySelector('form');
+  const err = dlg.querySelector('.err');
+  dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('close', () => dlg.remove());
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    err.textContent = '';
+    const btn = form.querySelector('[type=submit]');
+    btn.disabled = true;
+    try {
+      const msg = await onSubmit(new FormData(form), form);
+      if (typeof msg === 'string') { err.textContent = msg; return; }
+      dlg.close();
+    } catch (e) {
+      console.error(e);
+      err.textContent = 'Couldn\'t save that 😿 Please try again.';
+    } finally { btn.disabled = false; }
+  });
+  setup?.(form);
+  dlg.showModal();
+  return dlg;
+}
+
+function aupairDialog(existing) {
+  const emoji = existing?.emoji || EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+  const color = existing ? colorOf(existing) : COLORS[Math.floor(Math.random() * COLORS.length)];
+  openDialog(`
+    <h2>${existing ? '🎨 Edit au pair' : '🌷 New au pair'}</h2>
+    <label class="f" for="nm">Name</label>
+    <input class="in" id="nm" name="name" maxlength="40" required value="${esc(existing?.name || '')}" placeholder="e.g. Anna">
+    <label class="f">Pick her emoji</label>
+    <div class="picker">${EMOJIS.map((e, i) => `<input type="radio" name="emoji" id="em${i}" value="${e}" ${e === emoji ? 'checked' : ''}><label for="em${i}">${e}</label>`).join('')}</div>
+    <label class="f">Pick her colour</label>
+    <div class="picker colors">${COLORS.map((c, i) => `<input type="radio" name="color" id="co${i}" value="${c}" ${c === color ? 'checked' : ''}><label for="co${i}" style="background:${c}" aria-label="Colour ${i + 1}"></label>`).join('')}</div>`,
+  async (f) => {
+    const name = String(f.get('name') || '').trim();
+    if (!name) return 'Please add a name 🙂';
+    const data = { name, emoji: f.get('emoji') || '🌸', color: f.get('color') || COLORS[0] };
+    if (existing) {
+      await updateDoc(doc(db, 'aupairs', existing.token), data);
+      toast(`Saved! ${data.emoji}`);
+      await adminRoute(existing.token);
+    } else {
+      const token = newToken();
+      await setDoc(doc(db, 'aupairs', token), { ...data, created: Date.now() });
+      toast(`Welcome, ${name}! ${data.emoji}`);
+      location.hash = `#admin/${token}`;
+    }
+  }, (form) => form.querySelector('#nm').focus());
+}
+
+function entryDialog(kind, existing) {
+  const p = state.current;
+  const before = balanceOf(p.entries).owed;
+  let count = existing?.shifts || 1;
+  openDialog(`
+    <h2>${existing ? '✏️ Edit IOU' : `✍️ New IOU for ${esc(p.name)}`}</h2>
+    <div class="seg" style="margin-top:14px">
+      <input type="radio" name="kind" id="k-off" value="off" ${(existing?.kind || kind) === 'off' ? 'checked' : ''}><label for="k-off">🌴 Day off given</label>
+      <input type="radio" name="kind" id="k-rep" value="repaid" ${(existing?.kind || kind) === 'repaid' ? 'checked' : ''}><label for="k-rep">💪 Shift made up</label>
+    </div>
+    <label class="f" for="dt">Date</label>
+    <input class="in" id="dt" name="date" type="date" required value="${esc(existing?.date || todayStr())}">
+    <label class="f">How many shifts?</label>
+    <div class="stepper">
+      <button type="button" data-step="-1" aria-label="One fewer">−</button>
+      <output id="cnt">${count}</output>
+      <button type="button" data-step="1" aria-label="One more">+</button>
+    </div>
+    <label class="f" for="nt">Note <span class="muted" style="font-weight:400">(optional)</span></label>
+    <input class="in" id="nt" name="note" maxlength="140" value="${esc(existing?.note || '')}" placeholder="e.g. Kids at grandma's 🧸">`,
+  async (f) => {
+    const date = String(f.get('date') || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return 'Please pick a date 📅';
+    const data = { kind: f.get('kind') === 'repaid' ? 'repaid' : 'off', date, shifts: count, note: String(f.get('note') || '').trim() };
+    if (existing) {
+      await updateDoc(doc(db, 'aupairs', p.token, 'entries', existing.id), data);
+    } else {
+      await addDoc(collection(db, 'aupairs', p.token, 'entries'), { ...data, created: Date.now() });
+    }
+    await adminRoute(p.token);
+    const after = balanceOf(state.current.entries).owed;
+    if (after === 0 && before !== 0) { confetti(); toast(`${p.name} is all square! 🎉`); }
+    else toast(data.kind === 'off' ? 'Added to the jar 💖' : 'Taken out of the jar 💪');
+  }, (form) => {
+    const out = form.querySelector('#cnt');
+    form.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => {
+      count = Math.min(14, Math.max(1, count + Number(b.dataset.step)));
+      out.textContent = count;
+    }));
+  });
+}
+
+// ── actions ──────────────────────────────────────────────────
+function findByToken(token) {
+  if (state.current?.token === token) return state.current;
+  return state.list.find((p) => p.token === token);
+}
+
+const actions = {
+  async signout() { await signOut(auth); location.hash = ''; },
+  async forgot() {
+    const email = document.getElementById('em')?.value.trim();
+    const err = document.getElementById('login-err');
+    if (!email) { err.textContent = 'Type your email first, then tap "Forgot password?" 💌'; return; }
+    try { await sendPasswordResetEmail(auth, email); } catch { /* don't reveal whether the account exists */ }
+    toast('If that email is set up, a reset link is on its way 💌');
+  },
+  'copy-uid'() { copyText(currentUser.uid, 'Copied! 📋'); },
+  reload() { route(); },
+  'add-aupair'() { aupairDialog(null); },
+  'edit-aupair'() { aupairDialog(state.current); },
+  'copy-link'(el) {
+    const p = findByToken(el.dataset.token);
+    copyText(linkFor(el.dataset.token), `Copied ${p ? p.name + "'s" : 'the'} link! Ready to paste 💌`);
+  },
+  async 'share-link'() {
+    const p = state.current;
+    try { await navigator.share({ title: 'Your Shift Jar 💖', text: `Hi ${p.name}! Here's your Shift Jar ${p.emoji || '🌸'}`, url: linkFor(p.token) }); } catch { /* cancelled */ }
+  },
+  'open-link'() { window.open(linkFor(state.current.token), '_blank', 'noopener'); },
+  'new-entry'(el) { entryDialog(el.dataset.kind, null); },
+  'edit-entry'(el) {
+    const e = state.current.entries.find((x) => x.id === el.dataset.id);
+    if (e) entryDialog(e.kind, e);
+  },
+  async 'delete-entry'(el) {
+    const p = state.current;
+    const e = p.entries.find((x) => x.id === el.dataset.id);
+    if (!e || !confirm(`Delete this IOU from ${fmtDate(e.date)}?`)) return;
+    await deleteDoc(doc(db, 'aupairs', p.token, 'entries', e.id));
+    toast('Deleted 🗑️');
+    await adminRoute(p.token);
+  },
+  async 'reset-link'() {
+    const p = state.current;
+    if (!confirm(`Make a new private link for ${p.name}?\n\nHer old link will stop working, so you'll need to send her the new one. Her history stays exactly the same.`)) return;
+    const nt = newToken();
+    const batch = writeBatch(db);
+    const { token, entries, ...data } = p;
+    batch.set(doc(db, 'aupairs', nt), data);
+    for (const { id, ...e } of entries) {
+      batch.set(doc(db, 'aupairs', nt, 'entries', id), e);
+      batch.delete(doc(db, 'aupairs', token, 'entries', id));
+    }
+    batch.delete(doc(db, 'aupairs', token));
+    await batch.commit();
+    toast('New link ready! Copy it and send it to her 🔗');
+    location.hash = `#admin/${nt}`;
+  },
+  async 'remove-aupair'() {
+    const p = state.current;
+    if (!confirm(`Remove ${p.name} and all her history?\n\nThis can't be undone, and her link will stop working.`)) return;
+    const batch = writeBatch(db);
+    for (const e of p.entries) batch.delete(doc(db, 'aupairs', p.token, 'entries', e.id));
+    batch.delete(doc(db, 'aupairs', p.token));
+    await batch.commit();
+    toast(`${p.name} removed. Bye bye 👋`);
+    location.hash = '';
+  },
+};
+
+document.addEventListener('click', async (ev) => {
+  const el = ev.target.closest('[data-action]');
+  if (!el || !actions[el.dataset.action]) return;
+  ev.preventDefault();
+  try { await actions[el.dataset.action](el); } catch (e) { console.error(e); toast('Oops, something went wrong 😿'); }
+});
+
+// ── routing ──────────────────────────────────────────────────
+const auPairToken = () => (location.hash.match(/^#p=([A-Za-z0-9_-]{20,})$/) || [])[1];
+
+function route() {
+  const t = auPairToken();
+  if (t) return showAuPair(t);
+  const m = location.hash.match(/^#admin\/([A-Za-z0-9_-]+)$/);
+  return adminRoute(m ? m[1] : null);
+}
+
+window.addEventListener('hashchange', route);
+onAuthStateChanged(auth, (u) => {
+  const changed = !authKnown || currentUser?.uid !== u?.uid;
+  currentUser = u;
+  authKnown = true;
+  if (changed && !auPairToken()) route();
+});
+if (auPairToken()) route();
+</script>
+</body>
+</html>

@@ -6,7 +6,7 @@
   "hosting": {
     "site": "rx-audit",
     "public": ".",
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "functions/**"],
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "functions/**", "shift-jar/**"],
     "rewrites": [],
     "headers": [
       {

@@ -1,0 +1,31 @@
+rules_version = '2';
+
+// Shift Jar security rules
+//
+// - Each au pair lives at /aupairs/{token}. The token is a long random
+//   string that is also her private link, so knowing the link is the key.
+// - Anyone can fetch ONE au pair by her exact token, but nobody except the
+//   admin can list the collection, so au pairs can never discover each other.
+// - Only the admin can create, change or delete anything.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      // Paste your admin user ID here (the app shows it to you the first
+      // time you sign in). You can list more than one, e.g. ['uid1', 'uid2'].
+      return request.auth != null
+        && request.auth.uid in ['PASTE_YOUR_ADMIN_UID_HERE'];
+    }
+
+    match /aupairs/{token} {
+      allow get: if true;
+      allow list, create, update, delete: if isAdmin();
+
+      match /entries/{entryId} {
+        // Reading entries requires knowing the token (it's in the path).
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+    }
+  }
+}
