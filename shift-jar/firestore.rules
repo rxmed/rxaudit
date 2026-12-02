@@ -26,6 +26,18 @@ service cloud.firestore {
         allow read: if true;
         allow write: if isAdmin();
       }
+
+      // Holiday leave: she can see her own (token in the path), only the admin can change it.
+      match /leave/{leaveId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+    }
+
+    // Admin-only notes (e.g. shift preferences). Au pairs can never read these,
+    // even with their own link.
+    match /private/{token} {
+      allow read, write: if isAdmin();
     }
   }
 }

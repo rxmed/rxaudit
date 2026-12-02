@@ -43,6 +43,8 @@ You'll get a URL like `https://shift-jar-xxxx.web.app`.
 5. Refresh the page. You're in! 🎉
 
 ## Everyday use
+> Updating from an earlier version? Run `firebase deploy` again. The security rules changed to add holiday leave and private notes.
+
 - **＋ Add an au pair**: name, emoji and colour.
 - On her page: **🌴 Gave her a day off** or **💪 She made up a shift**, with a date, how many shifts, and an optional note.
 - **🔗 Copy her link** (on the dashboard or her page), then paste it into WhatsApp or text. On a phone, **📤 Share…** opens the share sheet.
@@ -52,6 +54,20 @@ You'll get a URL like `https://shift-jar-xxxx.web.app`.
 ## On iPhone
 Ask each girl to open her link in **Safari**, tap **Share → Add to Home Screen**. She gets a little
 💖 jar icon that opens straight to her own jar, like an app. You can do the same with the admin page.
+
+## The fun bits
+- **The jar has a face** that changes with the balance: happy when empty, a little flustered as it fills up, starry-eyed when she's ahead. Tap the jar and it wobbles and says something cute.
+- **Seasons**: snow and a Santa hat in December, a bow in February, pumpkins at Halloween, plus spring, summer and autumn touches. The southern hemisphere is detected from the phone's time zone, so Australia gets a sunny Christmas.
+- **Greetings** change with the time of day: "Good morning, Anna! ☀️"
+- **Birthdays**: add her birthday under 🎨 Edit details. On the day she gets confetti and a cake on her jar.
+- **Arrival date**: a countdown before she arrives, "Here since… · 9 months" after, and a 🎉 on each anniversary.
+- **Calendar**: a month view with 🌴 days off, 💪 make-up shifts, 🏖️ holiday leave and ✈️ arrival. Tap a day to see what happened.
+- **Holiday leave**: record time away separately. It never changes the shift count.
+- **Shift preferences** 🔒: a notes box only you can see. These notes are stored where her link can't read them.
+- **Undo** after adding, editing or deleting anything.
+- **Double-entry check**: it asks before you log the same thing twice on one date.
+
+In your admin view, every section is labelled **👀 Visible to Au Pair** or **🔒 Not visible to Au Pair**.
 
 ## How privacy works
 Each au pair's data is stored under her link's long random code (192 bits, unguessable).
